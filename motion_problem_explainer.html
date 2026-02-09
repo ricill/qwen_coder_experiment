@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motion Problem Explainer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+        }
+        
+        .problem-statement {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .progress-bar {
+            height: 25px;
+            background: #333;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00c9ff, #92fe9d);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #ffcc00;
+            font-size: 1.3rem;
+        }
+        
+        .step-container {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .step-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step-title {
+            font-size: 1.8rem;
+            color: #ffcc00;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .animation-container {
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .road {
+            position: absolute;
+            width: 100%;
+            height: 40px;
+            background: repeating-linear-gradient(
+                90deg,
+                #666,
+                #666 20px,
+                #fff 20px,
+                #fff 40px
+            );
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .point-a {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background: red;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        
+        .car {
+            position: absolute;
+            width: 40px;
+            height: 20px;
+            background: #ff5252;
+            border-radius: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: left 2s linear;
+        }
+        
+        .bus {
+            position: absolute;
+            width: 50px;
+            height: 20px;
+            background: #4fc3f7;
+            border-radius: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: right 2s linear;
+        }
+        
+        .step-description {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+        
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .quiz-question {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .quiz-option {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .quiz-option.selected {
+            background: rgba(0, 150, 255, 0.4);
+            border-left: 4px solid #00c9ff;
+        }
+        
+        .quiz-feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .correct {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+        }
+        
+        .incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .answer-section {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .hooray-animation {
+            font-size: 4rem;
+            animation: celebrate 1s infinite alternate;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.2) rotate(5deg); }
+        }
+        
+        .final-answer {
+            font-size: 1.5rem;
+            line-height: 1.8;
+        }
+        
+        .final-answer strong {
+            color: #ffcc00;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .step-title {
+                font-size: 1.5rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Motion Problem Explainer</h1>
+            <p>Learn how to solve motion problems step by step with interactive animations</p>
+        </header>
+        
+        <div class="problem-statement">
+            <p><strong>Problem:</strong> From point A, a car and a bus simultaneously depart in opposite directions. After 3 hours of travel, the distance between them is 480 km. What was the distance between them after 2 hours of travel? What is the speed of the bus if the car travels at 96 km/h?</p>
+        </div>
+        
+        <div class="progress-container">
+            <h3>Solution Progress</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div>Steps Completed</div>
+                    <div class="stat-value"><span id="stepsCompleted">0</span>/<span id="totalSteps">4</span></div>
+                </div>
+                <div class="stat-item">
+                    <div>Correct Answers</div>
+                    <div class="stat-value" id="streakCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div>Mistakes</div>
+                    <div class="stat-value" id="mistakeCount">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 1 -->
+        <div class="step-container active" id="step1">
+            <h2 class="step-title">Step 1: Understanding the Situation</h2>
+            
+            <div class="animation-container">
+                <div class="road"></div>
+                <div class="point-a">A</div>
+                <div class="car" style="left: 50%;"></div>
+                <div class="bus" style="right: 50%;"></div>
+            </div>
+            
+            <div class="step-description">
+                <p>The car and bus start from point A at the same time and move in opposite directions. The car travels at 96 km/h, and we need to find the bus speed and distances at different times.</p>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">Which direction are the car and bus traveling?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" data-step="1" data-correct="false">Same direction</div>
+                    <div class="quiz-option" data-step="1" data-correct="true">Opposite directions</div>
+                    <div class="quiz-option" data-step="1" data-correct="false">Perpendicular to each other</div>
+                    <div class="quiz-option" data-step="1" data-correct="false">They don't move</div>
+                </div>
+                <div class="quiz-feedback" id="feedback1"></div>
+                <button class="btn" id="next1" disabled>Next Step</button>
+            </div>
+        </div>
+        
+        <!-- Step 2 -->
+        <div class="step-container" id="step2">
+            <h2 class="step-title">Step 2: Finding Combined Speed</h2>
+            
+            <div class="animation-container">
+                <div class="road"></div>
+                <div class="point-a">A</div>
+                <div class="car" id="car2" style="left: 50%;"></div>
+                <div class="bus" id="bus2" style="right: 50%;"></div>
+                <div id="distance-label2" style="position: absolute; top: 30%; left: 50%; transform: translateX(-50%); color: white;">0 km</div>
+            </div>
+            
+            <div class="step-description">
+                <p>After 3 hours, the distance between them is 480 km. Since they're moving in opposite directions, their speeds add up. Combined speed = Total distance ÷ Time = 480 ÷ 3 = 160 km/h.</p>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">What is the combined speed of the car and bus?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" data-step="2" data-correct="false">96 km/h</div>
+                    <div class="quiz-option" data-step="2" data-correct="false">144 km/h</div>
+                    <div class="quiz-option" data-step="2" data-correct="true">160 km/h</div>
+                    <div class="quiz-option" data-step="2" data-correct="false">480 km/h</div>
+                </div>
+                <div class="quiz-feedback" id="feedback2"></div>
+                <button class="btn" id="next2" disabled>Next Step</button>
+            </div>
+        </div>
+        
+        <!-- Step 3 -->
+        <div class="step-container" id="step3">
+            <h2 class="step-title">Step 3: Finding Bus Speed</h2>
+            
+            <div class="animation-container">
+                <div class="road"></div>
+                <div class="point-a">A</div>
+                <div class="car" id="car3" style="left: 50%;"></div>
+                <div class="bus" id="bus3" style="right: 50%;"></div>
+                <div id="speed-label3-car" style="position: absolute; top: 20%; left: 60%; color: #ff5252;">Car: 96 km/h</div>
+                <div id="speed-label3-bus" style="position: absolute; top: 20%; right: 60%; color: #4fc3f7;">Bus: ? km/h</div>
+            </div>
+            
+            <div class="step-description">
+                <p>We know the combined speed is 160 km/h and the car speed is 96 km/h. So, Bus speed = Combined speed - Car speed = 160 - 96 = 64 km/h.</p>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">What is the speed of the bus?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" data-step="3" data-correct="false">96 km/h</div>
+                    <div class="quiz-option" data-step="3" data-correct="true">64 km/h</div>
+                    <div class="quiz-option" data-step="3" data-correct="false">160 km/h</div>
+                    <div class="quiz-option" data-step="3" data-correct="false">32 km/h</div>
+                </div>
+                <div class="quiz-feedback" id="feedback3"></div>
+                <button class="btn" id="next3" disabled>Next Step</button>
+            </div>
+        </div>
+        
+        <!-- Step 4 -->
+        <div class="step-container" id="step4">
+            <h2 class="step-title">Step 4: Finding Distance After 2 Hours</h2>
+            
+            <div class="animation-container">
+                <div class="road"></div>
+                <div class="point-a">A</div>
+                <div class="car" id="car4" style="left: 50%;"></div>
+                <div class="bus" id="bus4" style="right: 50%;"></div>
+                <div id="distance-label4" style="position: absolute; top: 30%; left: 50%; transform: translateX(-50%); color: white;">0 km</div>
+            </div>
+            
+            <div class="step-description">
+                <p>After 2 hours, Distance = Combined speed × Time = 160 × 2 = 320 km. So the distance between them after 2 hours is 320 km.</p>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">What is the distance between the car and bus after 2 hours?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" data-step="4" data-correct="false">240 km</div>
+                    <div class="quiz-option" data-step="4" data-correct="true">320 km</div>
+                    <div class="quiz-option" data-step="4" data-correct="false">480 km</div>
+                    <div class="quiz-option" data-step="4" data-correct="false">160 km</div>
+                </div>
+                <div class="quiz-feedback" id="feedback4"></div>
+                <button class="btn" id="showAnswer">Show Final Answer</button>
+            </div>
+        </div>
+        
+        <div class="answer-section" id="answerSection">
+            <div class="hooray-animation">🎉 Hooray! 🎉</div>
+            <h2>Solution Complete!</h2>
+            <div class="final-answer">
+                <p><strong>Distance between them after 2 hours:</strong> 320 km</p>
+                <p><strong>Speed of the bus:</strong> 64 km/h</p>
+                <p>You've successfully solved the motion problem by breaking it down into manageable steps!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state variables
+        let currentStep = 1;
+        let totalSteps = 4;
+        let streakCount = 0;
+        let mistakeCount = 0;
+        let answers = [null, null, null, null, null]; // index 0 unused
+        
+        // DOM elements
+        const progressFill = document.getElementById('progressFill');
+        const stepsCompletedEl = document.getElementById('stepsCompleted');
+        const streakCountEl = document.getElementById('streakCount');
+        const mistakeCountEl = document.getElementById('mistakeCount');
+        
+        // Initialize the application
+        function init() {
+            updateProgress();
+            
+            // Add event listeners for quiz options
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', handleQuizSelection);
+            });
+            
+            // Add event listeners for next buttons
+            document.getElementById('next1').addEventListener('click', () => goToStep(2));
+            document.getElementById('next2').addEventListener('click', () => goToStep(3));
+            document.getElementById('next3').addEventListener('click', () => goToStep(4));
+            document.getElementById('showAnswer').addEventListener('click', showFinalAnswer);
+            
+            // Start the first animation
+            animateStep1();
+        }
+        
+        // Update progress bar and stats
+        function updateProgress() {
+            const progressPercent = (currentStep - 1) / totalSteps * 100;
+            progressFill.style.width = `${progressPercent}%`;
+            stepsCompletedEl.textContent = currentStep - 1;
+            streakCountEl.textContent = streakCount;
+            mistakeCountEl.textContent = mistakeCount;
+        }
+        
+        // Handle quiz selection
+        function handleQuizSelection(e) {
+            const option = e.target;
+            const step = parseInt(option.getAttribute('data-step'));
+            const isCorrect = option.getAttribute('data-correct') === 'true';
+            const feedbackId = `feedback${step}`;
+            const nextButtonId = `next${step}`;
+            const feedbackEl = document.getElementById(feedbackId);
+            const nextButton = document.getElementById(nextButtonId);
+            
+            // Deselect other options in the same step
+            document.querySelectorAll(`[data-step="${step}"]`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select this option
+            option.classList.add('selected');
+            
+            // Show feedback
+            if (isCorrect) {
+                feedbackEl.textContent = "Correct! Well done!";
+                feedbackEl.className = "quiz-feedback correct";
+                feedbackEl.style.display = "block";
+                
+                if (!answers[step]) {
+                    streakCount++;
+                    answers[step] = true;
+                }
+                
+                if (nextButton) {
+                    nextButton.disabled = false;
+                }
+            } else {
+                feedbackEl.textContent = "Incorrect. Try again!";
+                feedbackEl.className = "quiz-feedback incorrect";
+                feedbackEl.style.display = "block";
+                
+                mistakeCount++;
+                answers[step] = false;
+            }
+            
+            updateProgress();
+        }
+        
+        // Go to specific step
+        function goToStep(stepNum) {
+            // Hide current step
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            
+            // Show next step
+            currentStep = stepNum;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            
+            // Trigger animation for the new step
+            switch(currentStep) {
+                case 2:
+                    animateStep2();
+                    break;
+                case 3:
+                    animateStep3();
+                    break;
+                case 4:
+                    animateStep4();
+                    break;
+            }
+            
+            updateProgress();
+        }
+        
+        // Animation for Step 1
+        function animateStep1() {
+            // In this step, we just show the starting positions
+            // No movement needed since they just started
+        }
+        
+        // Animation for Step 2 (showing distance after 3 hours)
+        function animateStep2() {
+            setTimeout(() => {
+                const car = document.getElementById('car2');
+                const bus = document.getElementById('bus2');
+                const distanceLabel = document.getElementById('distance-label2');
+                
+                // Animate the car and bus moving apart
+                car.style.transition = 'left 3s linear';
+                bus.style.transition = 'right 3s linear';
+                
+                car.style.left = 'calc(50% + 200px)';
+                bus.style.right = 'calc(50% + 200px)';
+                
+                // Update distance label during animation
+                let distance = 0;
+                const interval = setInterval(() => {
+                    distance += 8; // 240km in 3s = 80km per second in animation terms
+                    if (distance > 240) {
+                        distance = 240;
+                        clearInterval(interval);
+                    }
+                    distanceLabel.textContent = `${Math.round(distance)} km`;
+                }, 100);
+            }, 500);
+        }
+        
+        // Animation for Step 3 (highlighting speeds)
+        function animateStep3() {
+            setTimeout(() => {
+                const car = document.getElementById('car3');
+                const bus = document.getElementById('bus3');
+                
+                // Animate the car and bus moving at their respective speeds
+                car.style.transition = 'left 4s linear';
+                bus.style.transition = 'right 4s linear';
+                
+                car.style.left = 'calc(50% + 192px)'; // 96 km/h * 2 units per km = 192 units in 2s
+                bus.style.right = 'calc(50% + 128px)'; // 64 km/h * 2 units per km = 128 units in 2s
+            }, 500);
+        }
+        
+        // Animation for Step 4 (distance after 2 hours)
+        function animateStep4() {
+            setTimeout(() => {
+                const car = document.getElementById('car4');
+                const bus = document.getElementById('bus4');
+                const distanceLabel = document.getElementById('distance-label4');
+                
+                // Animate the car and bus moving apart for 2 hours
+                car.style.transition = 'left 2s linear';
+                bus.style.transition = 'right 2s linear';
+                
+                car.style.left = 'calc(50% + 192px)'; // 96 km/h * 2h = 192 km in 2s animation
+                bus.style.right = 'calc(50% + 128px)'; // 64 km/h * 2h = 128 km in 2s animation
+                
+                // Update distance label during animation
+                let distance = 0;
+                const interval = setInterval(() => {
+                    distance += 8; // 160 km total in 2s = 80km per second in animation terms
+                    if (distance > 160) {
+                        distance = 160;
+                        clearInterval(interval);
+                    }
+                    distanceLabel.textContent = `${Math.round(distance * 2)} km`; // *2 because we're showing half distance on each side
+                }, 100);
+            }, 500);
+        }
+        
+        // Show final answer
+        function showFinalAnswer() {
+            document.getElementById('answerSection').style.display = 'block';
+            document.querySelector('.step-container.active').classList.remove('active');
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
