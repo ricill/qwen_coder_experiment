@@ -1,0 +1,31 @@
+Math Problem Solution:
+
+Problem: From point A, a car and a bus simultaneously depart in opposite directions. After 3 hours of travel, the distance between them is 480 km. What was the distance between them after 2 hours of travel? What is the speed of the bus if the car travels at 96 km/h?
+
+Solution:
+
+Step 1: Understand the situation
+- Car and bus start from point A at the same time
+- They move in opposite directions
+- After 3 hours, distance between them = 480 km
+- Car speed = 96 km/h
+- Need to find: distance after 2 hours AND bus speed
+
+Step 2: Find the combined speed of both vehicles
+Since they're moving in opposite directions, their speeds add up.
+Total distance after 3 hours = 480 km
+Time = 3 hours
+Combined speed = Total distance ÷ Time = 480 ÷ 3 = 160 km/h
+
+Step 3: Find the speed of the bus
+Combined speed = Speed of car + Speed of bus
+160 = 96 + Speed of bus
+Speed of bus = 160 - 96 = 64 km/h
+
+Step 4: Find the distance after 2 hours
+Distance after 2 hours = Combined speed × Time
+Distance after 2 hours = 160 × 2 = 320 km
+
+Answer:
+- Distance between them after 2 hours: 320 km
+- Speed of the bus: 64 km/h
